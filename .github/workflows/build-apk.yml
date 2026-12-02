@@ -1,1 +1,30 @@
 
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: unzip -q york-klima-source.zip -d app
+
+      - run: flutter pub get
+        working-directory: app
+
+      - run: flutter build apk --release
+        working-directory: app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: york-klima-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
